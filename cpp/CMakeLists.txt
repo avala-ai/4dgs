@@ -462,7 +462,9 @@ if(FOURDGS_HAVE_CORE)
   # macOS needs nothing named: its equivalents are all in libSystem, which is linked
   # already, and asking for them by name is an error rather than a no-op.
   if(WIN32)
-    set(FOURDGS_CORE_NATIVE_LIBRARIES ws2_32 userenv ntdll bcrypt advapi32 kernel32)
+    # synchronization provides WaitOnAddress, which the Rust standard library's locks call.
+    set(FOURDGS_CORE_NATIVE_LIBRARIES ws2_32 userenv ntdll bcrypt advapi32 synchronization
+                                      kernel32)
   elseif(UNIX AND NOT APPLE)
     set(FOURDGS_CORE_NATIVE_LIBRARIES pthread dl m)
   else()
