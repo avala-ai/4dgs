@@ -239,7 +239,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
-        with: { sdk: "3.13.1" }
+        with: { sdk: "3.14.3" }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       # Compiled rather than run from source. `run.py` finds a runner by testing its

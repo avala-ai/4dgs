@@ -1034,21 +1034,26 @@ jobs:
     # not a Flutter one — and it runs on three operating systems for the reason every
     # other decoder does: the corpus is bytes, and a decoder that agrees with it on Linux
     # and disagrees on Windows is exactly the bug a conformance suite is for.
-    name: ${{ matrix.os == 'ubuntu-latest' && 'dart' || format('dart ({0})', matrix.os) }}
+    name: ${{ matrix.floor && 'dart (floor)' || matrix.os == 'ubuntu-latest' && 'dart' || format('dart ({0})', matrix.os) }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        sdk: ["3.14.3"]
+        # Keep the declared SDK floor under test alongside current Dart.
+        include:
+          - os: ubuntu-latest
+            sdk: "3.7.0"
+            floor: true
     defaults:
       run:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      # The floor the package declares, not the newest SDK. A package whose CI only ever
-      # ran on the latest Dart is a package whose lower bound is a guess.
       - uses: dart-lang/setup-dart@v1
-        with: { sdk: "3.13.1" }
+        with:
+          sdk: ${{ matrix.sdk }}
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
       - run: dart --version
@@ -1100,7 +1105,7 @@ jobs:
       # needs no credentials, and a package that cannot be packed is a package whose first
       # publish fails in front of whoever is doing it by hand.
       - name: The package is publishable
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-latest' && !matrix.floor
         run: cd dart/fourdgs && dart pub publish --dry-run
 
       # The version constant, the manifest and the changelog are three places one number
