@@ -356,6 +356,36 @@ void main() {
       },
     );
 
+    test('a deflate back-reference cannot exceed the declared size', () {
+      // AGENTS.md §1 requires bounded decoding. The first few literals fit
+      // in 16 bytes, then a back-reference crosses the declared size. A
+      // final length mismatch would mean the entire run was materialized.
+      final payload = zlib.encode(Uint8List(4096));
+      FourdgsAttributeStream read(int count) => decodeAttributeStream(
+        FourdgsCursor(
+          Uint8List.fromList(<int>[
+            attrOpacity, 1, modeRaw, codecDeflate, 1, //
+            ..._u32(count),
+            ..._u64(payload.length),
+            ...payload,
+          ]),
+        ),
+      );
+
+      expect(read(4096).values, orderedEquals(Uint8List(4096)));
+      expect(() => read(4097), throwsA(isA<FourdgsTruncatedFile>()));
+      expect(
+        () => read(16),
+        throwsA(
+          isA<FourdgsMalformedFile>().having(
+            (e) => e.message,
+            'message',
+            contains('inflated past the 16 bytes'),
+          ),
+        ),
+      );
+    });
+
     test('a payload that is not a well-formed zlib frame is refused', () {
       final header = <int>[
         attrOpacity, 1, modeRaw, codecDeflate, 1, //

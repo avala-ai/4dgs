@@ -731,30 +731,18 @@ class _BoundedSink extends OutputMemoryStream {
 
   final int _limit;
 
-  void _check() {
-    if (length > _limit) {
+  // All writes advance length, including archive's optimized DEFLATE
+  // back-references. Those can copy directly into the buffer without ever
+  // calling writeByte or writeBytes. Guard the common update so even older
+  // archive releases without writeBackReference observe the same ceiling.
+  @override
+  set length(int value) {
+    if (value > _limit) {
       throw FourdgsMalformedFile(
         'a stream inflated past the $_limit bytes it declared',
       );
     }
-  }
-
-  @override
-  void writeByte(int value) {
-    super.writeByte(value);
-    _check();
-  }
-
-  @override
-  void writeBytes(List<int> bytes, {int? length}) {
-    super.writeBytes(bytes, length: length);
-    _check();
-  }
-
-  @override
-  void writeStream(InputStream stream) {
-    super.writeStream(stream);
-    _check();
+    super.length = value;
   }
 }
 

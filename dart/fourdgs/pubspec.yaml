@@ -32,5 +32,6 @@ dependencies:
   archive: ^4.0.0
 
 dev_dependencies:
-  lints: ^5.0.0
-  test: ^1.25.0
+  # Dart 3.7 resolves lints 5.1.1. The 6.x rules require Dart 3.8.
+  lints: ">=5.1.1 <7.0.0"
+  test: ^1.31.0
