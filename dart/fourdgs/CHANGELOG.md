@@ -6,6 +6,12 @@ All notable changes to the Dart package are documented here, following
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject a DEFLATE back-reference as soon as it expands an attribute stream past its declared
+  size. This restores the decoder's existing limit on versions of `archive` that copy repeated
+  bytes directly into the output buffer.
+
 ## [0.3.0] - 2026-11-16
 
 ### Fixed
